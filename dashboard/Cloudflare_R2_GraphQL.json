@@ -1,0 +1,1623 @@
+{
+  "__inputs": [
+    {
+      "name": "DS_CLOUDFLARE",
+      "label": "Cloudflare",
+      "description": "",
+      "type": "datasource",
+      "pluginId": "retrodaredevil-wildgraphql-datasource",
+      "pluginName": "Wild GraphQL Data Source"
+    }
+  ],
+  "__elements": {},
+  "__requires": [
+    {
+      "type": "panel",
+      "id": "barchart",
+      "name": "Bar chart",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "bargauge",
+      "name": "Bar gauge",
+      "version": ""
+    },
+    {
+      "type": "grafana",
+      "id": "grafana",
+      "name": "Grafana",
+      "version": "12.3.0"
+    },
+    {
+      "type": "datasource",
+      "id": "retrodaredevil-wildgraphql-datasource",
+      "name": "Wild GraphQL Data Source",
+      "version": "1.5.1"
+    },
+    {
+      "type": "panel",
+      "id": "stat",
+      "name": "Stat",
+      "version": ""
+    },
+    {
+      "type": "panel",
+      "id": "timeseries",
+      "name": "Time series",
+      "version": ""
+    }
+  ],
+  "annotations": {
+    "list": [
+      {
+        "builtIn": 1,
+        "datasource": {
+          "type": "grafana",
+          "uid": "-- Grafana --"
+        },
+        "enable": true,
+        "hide": true,
+        "iconColor": "rgba(0, 211, 255, 1)",
+        "name": "Annotations & Alerts",
+        "target": {
+          "limit": 100,
+          "matchAny": false,
+          "tags": [],
+          "type": "dashboard"
+        },
+        "type": "dashboard"
+      }
+    ]
+  },
+  "editable": true,
+  "fiscalYearStartMonth": 0,
+  "graphTooltip": 0,
+  "links": [],
+  "panels": [
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 3,
+        "x": 0,
+        "y": 0
+      },
+      "id": 5,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.storage",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-55a71719-363c-4432-9b5f-096dd62469a0-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.storage"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Storage Usage",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "binary": {
+              "left": "max.metadataSize",
+              "reducer": "sum",
+              "right": "max.payloadSize"
+            },
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "max.metadataSize",
+                "max.payloadSize"
+              ],
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "_dimensions.bucketName": true,
+              "_max.metadataSize": true,
+              "_max.payloadSize": true,
+              "dimensions.bucketName": true,
+              "max.metadataSize": true,
+              "max.payloadSize": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "sum"
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 0
+      },
+      "id": 12,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.storage",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-55a71719-363c-4432-9b5f-096dd62469a0-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.storage"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Storage Usage",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "dimensions.bucketName": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "sum"
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 7,
+        "x": 6,
+        "y": 0
+      },
+      "id": 7,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "right",
+          "showLegend": false
+        },
+        "orientation": "horizontal",
+        "showValue": "always",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.storage",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-55a71719-363c-4432-9b5f-096dd62469a0-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.storage"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Bucket Total Storage Usage",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "binary": {
+              "left": "max.metadataSize",
+              "reducer": "sum",
+              "right": "max.payloadSize"
+            },
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "max.metadataSize",
+                "max.payloadSize"
+              ],
+              "reducer": "sum"
+            },
+            "replaceFields": false
+          }
+        },
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "max.metadataSize": true,
+              "max.payloadSize": true
+            },
+            "indexByName": {},
+            "renameByName": {
+              "max.metadataSize": ""
+            }
+          }
+        }
+      ],
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 7,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "decbytes"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 11,
+        "x": 13,
+        "y": 0
+      },
+      "id": 6,
+      "options": {
+        "legend": {
+          "calcs": [
+            "last"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.storage",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-55a71719-363c-4432-9b5f-096dd62469a0-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.storage",
+              "timeFields": [
+                {
+                  "timePath": "dimensions.time"
+                }
+              ]
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n          time: datetimeHour\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Bucket Storage Size",
+      "transformations": [
+        {
+          "id": "calculateField",
+          "options": {
+            "alias": "bucket",
+            "mode": "reduceRow",
+            "reduce": {
+              "include": [
+                "max.metadataSize",
+                "max.payloadSize"
+              ],
+              "reducer": "sum"
+            }
+          }
+        },
+        {
+          "id": "groupBy",
+          "options": {
+            "fields": {
+              "Storage": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "Total": {
+                "aggregations": [
+                  "sum"
+                ],
+                "operation": "groupby"
+              },
+              "bucket": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "bucket size": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "dimensions.bucketName": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "dimensions.time": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "max.metadataSize": {
+                "aggregations": []
+              },
+              "size": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "storage": {
+                "aggregations": [],
+                "operation": "groupby"
+              },
+              "total": {
+                "aggregations": [],
+                "operation": "groupby"
+              }
+            }
+          }
+        },
+        {
+          "id": "partitionByValues",
+          "options": {
+            "fields": [
+              "dimensions.bucketName"
+            ]
+          }
+        }
+      ],
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 4,
+        "w": 3,
+        "x": 3,
+        "y": 4
+      },
+      "id": 13,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.storage",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-55a71719-363c-4432-9b5f-096dd62469a0-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.storage"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          objectCount\n          uploadCount\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Storage Usage",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "dimensions.bucketName": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "reducers": [
+              "sum"
+            ]
+          }
+        }
+      ],
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 3,
+        "x": 0,
+        "y": 8
+      },
+      "id": 8,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classA",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classA"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Class A Ops",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "dimensions.actionType": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "reduceFields",
+            "reducers": [
+              "sum"
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 3,
+        "x": 3,
+        "y": 8
+      },
+      "id": 1,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "$field_dimensions.actionType",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classA",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "dimensions.actionType",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classA"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Class A Ops",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "thresholds"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 7,
+        "x": 6,
+        "y": 8
+      },
+      "id": 10,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xField": "dimensions.bucketName",
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classA",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classA"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Bucket Total Class A Ops",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 7,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 11,
+        "x": 13,
+        "y": 8
+      },
+      "id": 2,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "$field_dimensions.actionType",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classA",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "dimensions.actionType",
+          "key": "Q-243ebbd1-abae-44d9-9194-543dcc2a56ab-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classA",
+              "timeFields": [
+                {
+                  "timePath": "dimensions.time"
+                }
+              ]
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timeFormat": "",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Class A Operations",
+      "type": "timeseries"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 3,
+        "x": 0,
+        "y": 16
+      },
+      "id": 11,
+      "options": {
+        "colorMode": "value",
+        "graphMode": "area",
+        "justifyMode": "auto",
+        "orientation": "auto",
+        "percentChangeColorMode": "standard",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        },
+        "showPercentChange": false,
+        "textMode": "auto",
+        "wideLayout": true
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classB",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classB"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Class B Ops",
+      "transformations": [
+        {
+          "id": "organize",
+          "options": {
+            "excludeByName": {
+              "dimensions.actionType": true
+            },
+            "indexByName": {},
+            "renameByName": {}
+          }
+        },
+        {
+          "id": "reduce",
+          "options": {
+            "includeTimeField": false,
+            "mode": "reduceFields",
+            "reducers": [
+              "sum"
+            ]
+          }
+        }
+      ],
+      "type": "stat"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "continuous-GrYlRd"
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 3,
+        "x": 3,
+        "y": 16
+      },
+      "id": 3,
+      "options": {
+        "displayMode": "basic",
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "maxVizHeight": 300,
+        "minVizHeight": 10,
+        "minVizWidth": 0,
+        "namePlacement": "auto",
+        "orientation": "horizontal",
+        "reduceOptions": {
+          "calcs": [],
+          "fields": "",
+          "values": true
+        },
+        "showUnfilled": true,
+        "sizing": "auto",
+        "valueMode": "color"
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "$field_dimensions.actionType",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classB",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "dimensions.actionType",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classB"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Account Total Class B Ops",
+      "type": "bargauge"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "fillOpacity": 80,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "lineWidth": 1,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 7,
+        "x": 6,
+        "y": 16
+      },
+      "id": 9,
+      "options": {
+        "barRadius": 0,
+        "barWidth": 0.97,
+        "fullHighlight": false,
+        "groupWidth": 0.7,
+        "legend": {
+          "calcs": [],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": false
+        },
+        "orientation": "horizontal",
+        "showValue": "auto",
+        "stacking": "none",
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        },
+        "xTickLabelRotation": 0,
+        "xTickLabelSpacing": 0
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classB",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "",
+          "key": "Q-14d67089-cfe5-4632-988a-b0c938870e01-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classB"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "timePath": "Time",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Bucket Total Class B Ops",
+      "type": "barchart"
+    },
+    {
+      "datasource": {
+        "type": "retrodaredevil-wildgraphql-datasource",
+        "uid": "${DS_CLOUDFLARE}"
+      },
+      "fieldConfig": {
+        "defaults": {
+          "color": {
+            "mode": "palette-classic"
+          },
+          "custom": {
+            "axisBorderShow": false,
+            "axisCenteredZero": false,
+            "axisColorMode": "text",
+            "axisLabel": "",
+            "axisPlacement": "auto",
+            "barAlignment": 0,
+            "barWidthFactor": 0.6,
+            "drawStyle": "line",
+            "fillOpacity": 7,
+            "gradientMode": "none",
+            "hideFrom": {
+              "legend": false,
+              "tooltip": false,
+              "viz": false
+            },
+            "insertNulls": false,
+            "lineInterpolation": "linear",
+            "lineWidth": 2,
+            "pointSize": 0,
+            "scaleDistribution": {
+              "type": "linear"
+            },
+            "showPoints": "auto",
+            "showValues": false,
+            "spanNulls": false,
+            "stacking": {
+              "group": "A",
+              "mode": "none"
+            },
+            "thresholdsStyle": {
+              "mode": "off"
+            }
+          },
+          "mappings": [],
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "color": "green",
+                "value": 0
+              },
+              {
+                "color": "red",
+                "value": 80
+              }
+            ]
+          },
+          "unit": "short"
+        },
+        "overrides": []
+      },
+      "gridPos": {
+        "h": 8,
+        "w": 11,
+        "x": 13,
+        "y": 16
+      },
+      "id": 4,
+      "options": {
+        "legend": {
+          "calcs": [
+            "sum"
+          ],
+          "displayMode": "list",
+          "placement": "bottom",
+          "showLegend": true
+        },
+        "tooltip": {
+          "hideZeros": false,
+          "mode": "single",
+          "sort": "none"
+        }
+      },
+      "pluginVersion": "12.3.0",
+      "targets": [
+        {
+          "aliasBy": "$field_dimensions.actionType",
+          "annotationTags": "",
+          "annotationText": "",
+          "annotationTitle": "",
+          "constant": 6.5,
+          "dataPath": "viewer.accounts.0.classB",
+          "datasource": {
+            "type": "retrodaredevil-wildgraphql-datasource",
+            "uid": "${DS_CLOUDFLARE}"
+          },
+          "endTimePath": "endTime",
+          "groupBy": "dimensions.actionType",
+          "key": "Q-243ebbd1-abae-44d9-9194-543dcc2a56ab-0",
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.classB",
+              "timeFields": [
+                {
+                  "timePath": "dimensions.time"
+                }
+              ]
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "refId": "A",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        }
+      ],
+      "title": "Class B Operations",
+      "type": "timeseries"
+    }
+  ],
+  "preload": false,
+  "refresh": "",
+  "schemaVersion": 42,
+  "tags": [
+    "cloudflare"
+  ],
+  "templating": {
+    "list": [
+      {
+        "current": {
+          "text": "",
+          "value": ""
+        },
+        "label": "Account Tag",
+        "name": "accountTag",
+        "options": [
+          {
+            "selected": true,
+            "text": "",
+            "value": ""
+          }
+        ],
+        "query": "",
+        "type": "textbox"
+      }
+    ]
+  },
+  "time": {
+    "from": "now-7d",
+    "to": "now"
+  },
+  "timepicker": {},
+  "timezone": "",
+  "title": "Cloudflare R2 GraphQL",
+  "uid": "ukV4w2J4x",
+  "version": 2,
+  "weekStart": "",
+  "id": null
+}
