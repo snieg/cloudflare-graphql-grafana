@@ -148,22 +148,17 @@
               "dataPath": "viewer.accounts.0.storage"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Storage Usage",
+      "title": "Total Storage (${bucket:text})",
       "transformations": [
         {
           "id": "calculateField",
           "options": {
-            "binary": {
-              "left": "max.metadataSize",
-              "reducer": "sum",
-              "right": "max.payloadSize"
-            },
             "mode": "reduceRow",
             "reduce": {
               "include": [
@@ -179,9 +174,6 @@
           "id": "organize",
           "options": {
             "excludeByName": {
-              "_dimensions.bucketName": true,
-              "_max.metadataSize": true,
-              "_max.payloadSize": true,
               "dimensions.bucketName": true,
               "max.metadataSize": true,
               "max.payloadSize": true
@@ -279,13 +271,13 @@
               "dataPath": "viewer.accounts.0.storage"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Storage Usage",
+      "title": "Storage Breakdown (${bucket:text})",
       "transformations": [
         {
           "id": "organize",
@@ -294,7 +286,10 @@
               "dimensions.bucketName": true
             },
             "indexByName": {},
-            "renameByName": {}
+            "renameByName": {
+              "max.metadataSize": "Metadata",
+              "max.payloadSize": "Payload"
+            }
           }
         },
         {
@@ -407,10 +402,10 @@
               "dataPath": "viewer.accounts.0.storage"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Bucket Total Storage Usage",
@@ -418,11 +413,6 @@
         {
           "id": "calculateField",
           "options": {
-            "binary": {
-              "left": "max.metadataSize",
-              "reducer": "sum",
-              "right": "max.payloadSize"
-            },
             "mode": "reduceRow",
             "reduce": {
               "include": [
@@ -442,9 +432,7 @@
               "max.payloadSize": true
             },
             "indexByName": {},
-            "renameByName": {
-              "max.metadataSize": ""
-            }
+            "renameByName": {}
           }
         }
       ],
@@ -560,9 +548,9 @@
               ]
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n          time: datetimeHour\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName}) {\n        dimensions {\n          bucketName\n          time: datetimeHour\n        }\n        max {\n          metadataSize\n          payloadSize\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Bucket Storage Size",
@@ -585,21 +573,7 @@
           "id": "groupBy",
           "options": {
             "fields": {
-              "Storage": {
-                "aggregations": [],
-                "operation": "groupby"
-              },
-              "Total": {
-                "aggregations": [
-                  "sum"
-                ],
-                "operation": "groupby"
-              },
               "bucket": {
-                "aggregations": [],
-                "operation": "groupby"
-              },
-              "bucket size": {
                 "aggregations": [],
                 "operation": "groupby"
               },
@@ -608,21 +582,6 @@
                 "operation": "groupby"
               },
               "dimensions.time": {
-                "aggregations": [],
-                "operation": "groupby"
-              },
-              "max.metadataSize": {
-                "aggregations": []
-              },
-              "size": {
-                "aggregations": [],
-                "operation": "groupby"
-              },
-              "storage": {
-                "aggregations": [],
-                "operation": "groupby"
-              },
-              "total": {
                 "aggregations": [],
                 "operation": "groupby"
               }
@@ -718,13 +677,13 @@
               "dataPath": "viewer.accounts.0.storage"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          objectCount\n          uploadCount\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      storage: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName}) {\n        dimensions {\n          bucketName\n        }\n        max {\n          objectCount\n          uploadCount\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Storage Usage",
+      "title": "Objects & Uploads (${bucket:text})",
       "transformations": [
         {
           "id": "organize",
@@ -733,7 +692,10 @@
               "dimensions.bucketName": true
             },
             "indexByName": {},
-            "renameByName": {}
+            "renameByName": {
+              "max.objectCount": "Objects",
+              "max.uploadCount": "Uploads"
+            }
           }
         },
         {
@@ -745,7 +707,8 @@
           }
         }
       ],
-      "type": "bargauge"
+      "type": "bargauge",
+      "description": "Objects = objects stored; Uploads = pending multipart uploads. Each value is the sum across buckets of that bucket's peak in the selected window."
     },
     {
       "datasource": {
@@ -820,13 +783,13 @@
               "dataPath": "viewer.accounts.0.classA"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Class A Ops",
+      "title": "Total Class A Ops (${bucket:text})",
       "transformations": [
         {
           "id": "organize",
@@ -931,13 +894,13 @@
               "dataPath": "viewer.accounts.0.classA"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Class A Ops",
+      "title": "Class A Ops by Type",
       "type": "bargauge"
     },
     {
@@ -1040,10 +1003,10 @@
               "dataPath": "viewer.accounts.0.classA"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Bucket Total Class A Ops",
@@ -1155,10 +1118,10 @@
               ]
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classA: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"ListBuckets\", \"PutBucket\", \"ListObjects\", \"PutObject\", \"CopyObject\", \"CompleteMultipartUpload\", \"CreateMultipartUpload\", \"UploadPart\", \"UploadPartCopy\", \"PutBucketEncryption\", \"ListMultipartUploads\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timeFormat": "",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Class A Operations",
@@ -1237,13 +1200,13 @@
               "dataPath": "viewer.accounts.0.classB"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Class B Ops",
+      "title": "Total Class B Ops (${bucket:text})",
       "transformations": [
         {
           "id": "organize",
@@ -1346,13 +1309,13 @@
               "dataPath": "viewer.accounts.0.classB"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
-      "title": "Account Total Class B Ops",
+      "title": "Class B Ops by Type",
       "type": "bargauge"
     },
     {
@@ -1454,10 +1417,10 @@
               "dataPath": "viewer.accounts.0.classB"
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          bucketName\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
           "timePath": "Time",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Bucket Total Class B Ops",
@@ -1573,9 +1536,9 @@
               ]
             }
           ],
-          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, actionStatus_in: [\"success\" ,\"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!, $bucketName: string) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      classB: r2OperationsAdaptiveGroups(orderBy: [datetimeHour_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate, bucketName_like: $bucketName, actionStatus_in: [\"success\", \"userError\"], actionType_in: [\"HeadBucket\", \"HeadObject\", \"GetObject\", \"ReportUsageSummary\", \"GetBucketEncryption\", \"GetBucketLocation\"]}) {\n        dimensions {\n          actionType\n          time: datetimeHour\n        }\n        sum {\n          requests\n        }\n      }\n    }\n  }\n}",
           "refId": "A",
-          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\",\n  \"bucketName\": \"${bucket}\"\n}"
         }
       ],
       "title": "Class B Operations",
@@ -1606,6 +1569,41 @@
         ],
         "query": "",
         "type": "textbox"
+      },
+      {
+        "allValue": "%",
+        "allowCustomValue": true,
+        "current": {
+          "selected": true,
+          "text": "All",
+          "value": "$__all"
+        },
+        "datasource": {
+          "type": "retrodaredevil-wildgraphql-datasource",
+          "uid": "${DS_CLOUDFLARE}"
+        },
+        "definition": "Bucket names from r2StorageAdaptiveGroups",
+        "hide": 0,
+        "includeAll": true,
+        "label": "Bucket",
+        "multi": false,
+        "name": "bucket",
+        "options": [],
+        "query": {
+          "parsingOptions": [
+            {
+              "dataPath": "viewer.accounts.0.buckets"
+            }
+          ],
+          "queryText": "query($startDate: Time, $endDate: Time, $accountTag: string!) {\n  viewer {\n    accounts(filter: {accountTag: $accountTag}) {\n      buckets: r2StorageAdaptiveGroups(orderBy: [bucketName_ASC], limit: 1000, filter: {datetime_geq: $startDate, datetime_leq: $endDate}) {\n        dimensions {\n          bucketName\n        }\n      }\n    }\n  }\n}",
+          "refId": "",
+          "variables": "{\n  \"startDate\": \"${__from:date:iso}\",\n  \"endDate\": \"${__to:date:iso}\",\n  \"accountTag\": \"${accountTag}\"\n}"
+        },
+        "refresh": 1,
+        "regex": "",
+        "skipUrlSync": false,
+        "sort": 1,
+        "type": "query"
       }
     ]
   },

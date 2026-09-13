@@ -5,7 +5,7 @@ A working version of [cloudflare-graphql-grafana](https://github.com/kyouheicf/c
 ## What's New
 
 - Replaced deprecated [fifemon-graphql-datasource](https://grafana.com/grafana/plugins/fifemon-graphql-datasource/) with [retrodaredevil-wildgraphql-datasource](https://grafana.com/grafana/plugins/retrodaredevil-wildgraphql-datasource/)
-- Updated for Grafana v12.3.0
+- Added a `Bucket` variable
 - Minor dashboard fixes and improvements
 
 ## Setup Instructions
@@ -69,3 +69,8 @@ Enter your Cloudflare Account Tag in the `Account Tag` field.
 
 <img src="images/preview.png" alt="Cloudflare R2 Dashboard Preview">
 
+### 6. Filter by Bucket
+
+The `Bucket` dropdown scopes every panel to one R2 bucket. It is populated from your
+account's R2 storage analytics for the selected time range, and requires Wild GraphQL
+Data Source v1.5.0 or later (variable query support).
