@@ -1,7 +1,8 @@
 > [!NOTE]
 > **GitLab -> GitHub mirroring**
 >
-> This repository is maintained on GitLab. If you're on GitHub, this is just a mirrored copy.
+> This repository is maintained on GitLab.\
+> If you're on GitHub, this is just a mirrored copy.\
 > For any contribution, please use the GitLab source repository: https://gitlab.com/snieg/cloudflare-r2-grafana
 
 # Cloudflare R2 Grafana Dashboard
