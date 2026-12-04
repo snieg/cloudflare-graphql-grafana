@@ -1,3 +1,9 @@
+> [!NOTE]
+> **GitLab -> GitHub mirroring**
+>
+> This repository is maintained on GitLab. If you're on GitHub, this is just a mirrored copy.
+> For any contribution, please use the GitLab source repository: https://gitlab.com/snieg/cloudflare-r2-grafana
+
 # Cloudflare R2 Grafana Dashboard
 
 A working version of [cloudflare-graphql-grafana](https://github.com/kyouheicf/cloudflare-graphql-grafana) compatible with the latest version of Grafana.
